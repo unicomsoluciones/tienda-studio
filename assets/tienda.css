@@ -121,3 +121,6 @@ body.con-fondo{background-image:linear-gradient(rgba(var(--bg-rgb),var(--velo,.8
 .mini.on{border-color:var(--ac)}
 .zoom{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;padding:12px;cursor:zoom-out}
 .zoom img{max-width:100%;max-height:100%;object-fit:contain}
+
+.banner-pie{display:block;width:100%;margin:28px 0 0;line-height:0;overflow:hidden}
+.banner-pie img,.banner-pie video{display:block;width:100%;height:auto}
