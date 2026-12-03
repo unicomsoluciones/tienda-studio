@@ -12,6 +12,12 @@
       if (vd) vd.parentNode.removeChild(vd);
     }
   } catch (e) { /* sin API de conexión */ }
+  // Con "reducir movimiento" (o animaciones apagadas en Windows) el video de la portada no se oculta: queda quieto, mostrando su primer cuadro.
+  try {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      Array.prototype.forEach.call(document.querySelectorAll('.hero-vid video'), function (v) { v.removeAttribute('autoplay'); v.pause(); });
+    }
+  } catch (e) { /* sin matchMedia */ }
   var CLAVE = 'unicom_tienda_carrito';
   var ESTATICO = D.modo === 'estatico';
   var carrito = leer();
