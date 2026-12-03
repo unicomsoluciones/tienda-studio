@@ -8,7 +8,8 @@
 
 /* Cabecera */
 .mod-top{gap:18px;padding:12px 20px}
-.mod-top .marca{flex:none;font-size:20px}
+.mod-top .marca{flex:none;font-size:calc(20px*var(--nom,1));max-width:62%}
+@media(max-width:560px){.mod-top .marca{font-size:calc(20px*(1 + (var(--nom,1) - 1)*.55))}}
 .mod-nav{display:none;flex:1;justify-content:center;gap:34px;font-weight:600}
 .mod-nav a:hover{color:var(--ac)}
 @media(min-width:760px){.mod-nav{display:flex}}
@@ -24,6 +25,17 @@
 .mod-hero.con-img{background-image:linear-gradient(90deg,rgba(0,0,0,.62) 0%,rgba(0,0,0,.25) 60%,rgba(0,0,0,.1) 100%),var(--portada-img)}
 .mod-hero.con-video{min-height:460px}
 .mod-hero .hero-vid::after{background:linear-gradient(90deg,rgba(0,0,0,.62),rgba(0,0,0,.2))}
+.mod-hero.alt-baja,.mod-hero.alt-baja.con-video{min-height:clamp(180px,28vh,260px)}
+.mod-hero.alt-alta,.mod-hero.alt-alta.con-video{min-height:clamp(440px,68vh,720px)}
+.mod-hero.alt-completa,.mod-hero.alt-completa.con-video{min-height:calc(100vh - 110px);min-height:calc(100svh - 110px)}
+/* Sin texto: nada encima ni oscurecido */
+.mod-hero.sin-texto.con-img{background-image:var(--portada-img)}
+.mod-hero.sin-texto .hero-vid::after{display:none}
+.mod-hero.sin-texto,.mod-hero.sin-texto.con-video{min-height:clamp(200px,42vw,460px)}
+.mod-hero.sin-texto.alt-baja,.mod-hero.sin-texto.alt-baja.con-video{min-height:clamp(180px,28vh,260px)}
+.mod-hero.sin-texto.alt-alta,.mod-hero.sin-texto.alt-alta.con-video{min-height:clamp(440px,68vh,720px)}
+.mod-hero.sin-texto.alt-completa,.mod-hero.sin-texto.alt-completa.con-video{min-height:calc(100vh - 110px);min-height:calc(100svh - 110px)}
+@media(max-width:700px){.mod-hero-in{padding:36px 18px}.mod-hero.con-video{min-height:380px}}
 .mod-hero-in{position:relative;z-index:1;max-width:1100px;width:100%;margin:0 auto;padding:56px 20px}
 .mod-hero-in>*{max-width:620px}
 .mod-etq{display:inline-block;letter-spacing:.2em;text-transform:uppercase;font-size:12px;font-weight:700;margin-bottom:14px;color:var(--ac2)}
@@ -70,6 +82,8 @@
 .mod-pie-in{max-width:1100px;margin:0 auto;display:grid;gap:22px}
 @media(min-width:760px){.mod-pie-in{grid-template-columns:1.2fr 1.2fr 1fr}}
 .mod-pie strong{font-family:var(--f-titulo,inherit);font-size:22px}
+.mod-pie .pie-marca{justify-content:flex-start;font-family:var(--f-titulo,inherit);font-size:calc(22px*var(--nom,1))}
+@media(max-width:560px){.mod-pie .pie-marca{font-size:calc(22px*(1 + (var(--nom,1) - 1)*.55))}}
 .mod-pie p{margin:6px 0;opacity:.92}
 .mod-pie a{text-decoration:underline}
 .mod-pie .mod-btn{text-decoration:none}

@@ -5,9 +5,11 @@
 body{margin:0;background:var(--bg);color:var(--bgtx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 a{color:inherit;text-decoration:none}button,input,textarea{font:inherit;color:inherit}
 .top{position:sticky;top:0;z-index:20;background:var(--bar);color:var(--bar-tx);border-bottom:1px solid rgba(127,127,127,.25);display:flex;align-items:center;gap:12px;padding:10px 16px}
-.marca{display:flex;align-items:center;gap:10px;min-width:0;flex:1;font-weight:700;font-size:18px}
-.marca img{width:40px;height:40px;object-fit:contain;border-radius:8px;flex:none}
-.marca span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.marca{--ico:40px;--nom:1;display:flex;align-items:center;gap:10px;min-width:0;flex:1;font-weight:700;font-size:calc(18px*var(--nom))}
+.marca img{width:var(--ico);height:var(--ico);max-width:40vw;object-fit:contain;border-radius:8px;flex:none}
+.marca span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.15}
+/* En pantallas chicas el icono y el nombre grandes se achican solos para que entren el carrito y los botones. */
+@media(max-width:560px){.marca{font-size:calc(18px*(1 + (var(--nom) - 1)*.55))}.marca img{width:calc(var(--ico)*.72);height:calc(var(--ico)*.72);min-width:28px;min-height:28px}}
 .btn{color:var(--tx);display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--bd);background:var(--card);border-radius:10px;padding:10px 14px;cursor:pointer;font-weight:600;min-height:44px}
 .btn-ac{background:var(--ac);color:var(--ac-tx);border-color:var(--ac)}
 .btn[disabled]{opacity:.5;cursor:not-allowed}
@@ -100,6 +102,29 @@ body.con-fondo{background-image:linear-gradient(rgba(var(--bg-rgb),var(--velo,.8
 .hero-vid iframe{width:max(100cqw,177.78cqh);height:max(100cqh,56.25cqw)}
 .hero.con-video .hero-in{position:relative;z-index:1}
 @media(min-width:760px){.hero.con-video{min-height:340px}}
+/* Altura de la portada (se adapta sola: en celular son proporciones de la pantalla) */
+.hero.alt-baja,.hero.alt-baja.con-video{min-height:clamp(120px,22vh,180px)}
+.hero.alt-alta,.hero.alt-alta.con-video{min-height:clamp(300px,55vh,560px)}
+.hero.alt-completa,.hero.alt-completa.con-video{min-height:calc(100vh - 64px);min-height:calc(100svh - 64px)}
+/* Sin título ni subtítulo: no se oscurece ni se dibuja nada encima, solo la imagen o el video. */
+.hero.sin-texto.con-img{background-image:var(--portada-img)}
+.hero.sin-texto:not(.con-img){background-image:linear-gradient(135deg,var(--ac),var(--bar))}
+.hero.sin-texto .hero-vid::after{display:none}
+.hero.sin-texto.con-video{min-height:clamp(200px,40vw,420px)}
+.hero.sin-texto.alt-baja,.hero.sin-texto.alt-baja.con-video{min-height:clamp(120px,22vh,180px)}
+.hero.sin-texto.alt-alta,.hero.sin-texto.alt-alta.con-video{min-height:clamp(300px,55vh,560px)}
+.hero.sin-texto.alt-completa,.hero.sin-texto.alt-completa.con-video{min-height:calc(100vh - 64px);min-height:calc(100svh - 64px)}
+/* Video: aparece con un fundido apenas arranca (la imagen de portada queda de fondo mientras carga) */
+.js .hero-vid video{opacity:0;transition:opacity .6s ease}
+.js .hero-vid video.listo{opacity:1}
+/* «Mostrar completo»: el video entero al frente y, detrás, el mismo video agrandado y desenfocado */
+.hero-vid.completo .vid-fondo{filter:blur(22px) brightness(.75);width:118%;height:118%}
+.hero-vid.completo .vid-frente{object-fit:contain}
+@media(prefers-reduced-motion:reduce){.hero-vid video{transition:none}}
+/* Pie con marca */
+.pie-marca{display:flex;align-items:center;justify-content:center;gap:10px;font-weight:700;font-size:calc(20px*var(--nom,1));margin-bottom:8px}
+.pie-marca img{width:var(--ico,48px);height:var(--ico,48px);max-width:40vw;object-fit:contain;border-radius:8px}
+@media(max-width:560px){.pie-marca{font-size:calc(20px*(1 + (var(--nom,1) - 1)*.55))}.pie-marca img{width:calc(var(--ico,48px)*.72);height:calc(var(--ico,48px)*.72)}}
 
 .descripcion{margin-top:22px;background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:18px 20px;box-shadow:var(--sombra);color:var(--tx)}
 .descripcion h2{margin:0 0 12px;font-size:18px;color:var(--tx2)}

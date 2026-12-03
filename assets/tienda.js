@@ -18,6 +18,19 @@
       Array.prototype.forEach.call(document.querySelectorAll('.hero-vid video'), function (v) { v.removeAttribute('autoplay'); v.pause(); });
     }
   } catch (e) { /* sin matchMedia */ }
+  // Video de la portada: aparece con un fundido cuando ya puede reproducirse (la imagen de portada queda de fondo mientras carga).
+  try {
+    document.documentElement.classList.add('js');
+    var quieto = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    Array.prototype.forEach.call(document.querySelectorAll('.hero-vid video'), function (vh) {
+      var listo = function () { vh.classList.add('listo'); };
+      vh.addEventListener('loadeddata', listo);
+      vh.addEventListener('playing', listo);
+      if (vh.readyState >= 2) listo();
+      var pl = !quieto && vh.play ? vh.play() : null;
+      if (pl && pl.catch) pl.catch(function () { /* el navegador pide un toque: queda la imagen de portada */ });
+    });
+  } catch (e) { /* sin video */ }
   var CLAVE = 'unicom_tienda_carrito';
   var ESTATICO = D.modo === 'estatico';
   var carrito = leer();
