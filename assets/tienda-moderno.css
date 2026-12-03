@@ -1,0 +1,76 @@
+/* Estilo "moderno" de la tienda (se suma a tienda.css cuando el negocio lo elige en Configuración › Tienda online › Diseño). */
+/* Acento por defecto; el que elige el negocio lo pisa desde el servidor (:root:root:root). */
+:root{--ac2:#f0a22e;--ac2-tx:#111827}
+
+/* Barra superior con mensajes */
+.mod-barra{display:flex;justify-content:center;align-items:center;gap:34px;padding:9px 16px;background:var(--ac);color:var(--ac-tx);font-size:13px;font-weight:600;text-align:center}
+@media(max-width:700px){.mod-barra span{display:none}.mod-barra span.on{display:block}}
+
+/* Cabecera */
+.mod-top{gap:18px;padding:12px 20px}
+.mod-top .marca{flex:none;font-size:20px}
+.mod-nav{display:none;flex:1;justify-content:center;gap:34px;font-weight:600}
+.mod-nav a:hover{color:var(--ac)}
+@media(min-width:760px){.mod-nav{display:flex}}
+.mod-acc{display:flex;align-items:center;gap:10px;margin-left:auto}
+@media(min-width:760px){.mod-acc{margin-left:0}}
+.mod-top .btn.icono{width:44px;padding:0;border-color:transparent}
+.mod-wa{background:var(--ac2);color:var(--ac2-tx)!important;border-color:var(--ac2)!important;border-radius:999px;padding:10px 20px}
+.mod-top .btn.mod-wa{background:var(--ac2)}
+@media(max-width:560px){.mod-wa{display:none}}
+
+/* Portada */
+.mod-hero{position:relative;color:#fff;min-height:380px;display:flex;align-items:center;background:linear-gradient(135deg,var(--ac),color-mix(in srgb,var(--ac) 55%,#000));background-size:cover;background-position:center;overflow:hidden}
+.mod-hero.con-img{background-image:linear-gradient(90deg,rgba(0,0,0,.62) 0%,rgba(0,0,0,.25) 60%,rgba(0,0,0,.1) 100%),var(--portada-img)}
+.mod-hero.con-video{min-height:460px}
+.mod-hero .hero-vid::after{background:linear-gradient(90deg,rgba(0,0,0,.62),rgba(0,0,0,.2))}
+.mod-hero-in{position:relative;z-index:1;max-width:1100px;width:100%;margin:0 auto;padding:56px 20px}
+.mod-hero-in>*{max-width:620px}
+.mod-etq{display:inline-block;letter-spacing:.2em;text-transform:uppercase;font-size:12px;font-weight:700;margin-bottom:14px;color:var(--ac2)}
+.mod-hero h1{font-family:var(--f-titulo,Georgia,serif);font-size:clamp(34px,6.4vw,66px);line-height:1.04;margin:0 0 16px;font-weight:700;text-shadow:0 2px 16px rgba(0,0,0,.35)}
+.mod-hero h1 em{font-style:italic;color:var(--ac2)}
+.mod-hero p{margin:0 0 24px;font-size:clamp(16px,2.2vw,20px);opacity:.95;text-shadow:0 1px 8px rgba(0,0,0,.4)}
+.mod-btn{display:inline-flex;align-items:center;justify-content:center;background:var(--ac2);color:var(--ac2-tx);border-radius:999px;padding:14px 28px;font-weight:700;min-height:48px}
+.mod-btn:hover{filter:brightness(1.06)}
+
+/* Categorías con foto */
+.mod-cats{padding:44px 0 6px}
+.mod-cats h2,.mod-titulo{font-family:var(--f-titulo,Georgia,serif);font-size:clamp(26px,4vw,38px);text-align:center;margin:0 0 22px;color:var(--bgtx)}
+.mod-cat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+@media(min-width:760px){.mod-cat-grid{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}}
+.cat-card{position:relative;aspect-ratio:4/5;border:0;border-radius:var(--r);overflow:hidden;cursor:pointer;color:#fff;display:flex;align-items:flex-end;text-align:left;padding:16px;font-family:var(--f-titulo,Georgia,serif);font-size:20px;font-weight:700;background:linear-gradient(160deg,var(--ac),color-mix(in srgb,var(--ac) 55%,#000));background-size:cover;background-position:center;transition:transform .2s}
+.cat-card::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(0,0,0,.6))}
+.cat-card span{position:relative}
+.cat-card:hover{transform:translateY(-3px)}
+
+/* Catálogo */
+.mod-main{padding-top:36px}
+.mod-filtros{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.mod-filtros input{flex:1 1 260px;border:1px solid var(--bd);background:var(--card);border-radius:999px;padding:12px 18px;min-height:48px;color:var(--tx)}
+.mod-filtros select{flex:0 1 240px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:999px;padding:12px 18px;min-height:48px}
+.mod-filtros .cat-ofertas{align-self:center}
+.mod-grid{margin-top:8px}
+
+/* Tarjetas */
+.mcard{border:0;background:transparent;box-shadow:none;border-radius:0;overflow:visible}
+.mcard .foto{border-radius:var(--r);border:0;background:var(--card)}
+.mcard .info{padding:12px 2px 0;gap:3px}
+.mcard .mcat{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ac)}
+.mcard .nombre{font-family:var(--f-titulo,inherit);font-size:17px;font-weight:600}
+.mcard .precio{font-size:18px}
+.mfila{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;margin-top:2px}
+.mas{flex:none;width:42px;height:42px;border-radius:50%;border:0;background:var(--ac);color:var(--ac-tx);font-size:24px;line-height:1;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0 0 2px}
+.mas:hover{filter:brightness(1.08)}
+.mas[disabled]{opacity:.4;cursor:not-allowed}
+.mas-cuadrado .mas{border-radius:10px}
+
+/* Pie */
+.mod-pie{background:var(--bar,#14181c);color:var(--bar-tx,#fff);margin-top:48px;padding:40px 20px}
+.moderno .mod-pie{background:var(--ac);color:var(--ac-tx)}
+.mod-pie-in{max-width:1100px;margin:0 auto;display:grid;gap:22px}
+@media(min-width:760px){.mod-pie-in{grid-template-columns:1.2fr 1.2fr 1fr}}
+.mod-pie strong{font-family:var(--f-titulo,inherit);font-size:22px}
+.mod-pie p{margin:6px 0;opacity:.92}
+.mod-pie a{text-decoration:underline}
+.mod-pie .mod-btn{text-decoration:none}
+.moderno .pie.sec-vieja{display:none}
