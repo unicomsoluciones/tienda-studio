@@ -184,3 +184,24 @@ h1,h2,.marca span{font-family:var(--f-titulo,inherit)}
 @media(hover:hover){.card:hover .foto img{transform:scale(1.06)}.card:hover .lupa{display:flex}}
 .galeria .escenario img{transition:transform .15s ease-out}
 .galeria .escenario img.zoomando{transform:scale(2.2)}
+
+/* Variantes (color / talle) y cinta SIN STOCK en la esquina de la foto */
+.cinta-caja{position:absolute;top:0;left:0;width:40%;max-width:170px;aspect-ratio:1/1;overflow:hidden;pointer-events:none;z-index:3;container-type:size;border-top-left-radius:inherit}
+.cinta-caja[hidden]{display:none}
+.cinta-sin{position:absolute;top:19%;left:-31%;width:130%;transform:rotate(-45deg);background:#dc2626;color:#fff;font-weight:800;text-align:center;letter-spacing:.03em;white-space:nowrap;padding:2.4% 0;font-size:11px;font-size:clamp(8px,11cqw,16px);line-height:1.15;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.vars{margin:14px 0 4px}
+.vars-t{font-size:14px;color:var(--tx2);margin-bottom:8px}.vars-t b{color:var(--tx)}
+.vars-l{display:flex;flex-wrap:wrap;gap:10px}
+.var{font:inherit;font-weight:700;font-size:15px;min-width:52px;text-align:center;border:2px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;padding:9px 14px;cursor:pointer}
+.var.on{border-color:var(--ac);color:var(--ac)}
+.var.sin{color:var(--tx2);border-style:dashed;background:var(--bg)}
+.var.sin .var-n{text-decoration:line-through}
+.var small{display:block;font-size:10px;font-weight:700;color:var(--sin);margin-top:1px}
+.var.con-foto{padding:0;width:74px;min-width:0;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;font-weight:600}
+.var-im{position:relative;display:block;aspect-ratio:1/1;overflow:hidden;background:var(--bg)}
+.var-im img{width:100%;height:100%;object-fit:cover;display:block}
+.var.con-foto .cinta-caja{width:78%}
+.var.con-foto .var-n{font-size:12px;padding:5px 3px;line-height:1.2}
+.var.con-foto.sin .var-n{text-decoration:none;color:var(--tx2)}
+a.btn.btn-ac{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.vars-fila + .vars-fila{margin-top:12px}

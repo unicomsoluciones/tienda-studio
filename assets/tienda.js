@@ -66,15 +66,15 @@
   function cantidadTotal() { return Object.keys(carrito).reduce(function (a, id) { return a + carrito[id]; }, 0); }
 
   /* ---------- Ofertas (se evalúan acá, con la hora de Argentina: la copia en la nube es estática) ---------- */
-  function prodOferta(id) { var p = P[id]; return p ? { id: Number(id), categoria: p.c || '', subrubro: p.sr || '', precio_final: p.p } : null; }
+  function prodOferta(id) { var p = P[id]; return p ? { id: p.pid || Number(id), categoria: p.c || '', subrubro: p.sr || '', precio_final: p.p } : null; }
   function hayOfertas() { return !!(U && OF.length); }
   // Ofertas del carrito: por producto { pct, texto, lineaOriginal, linea, ahorro }
   function ofertasCarrito() {
     var r = {};
     if (!hayOfertas()) return r;
     var ids = Object.keys(carrito), por = {};
-    ids.forEach(function (id) { por[id] = prodOferta(id); });
-    var res = U.calcularOfertas(ids.map(function (id) { return { producto_id: Number(id), cantidad: carrito[id], precio: P[id].p }; }), OF, por, U.ahoraEnArgentina(), HG, 'tienda');
+    ids.forEach(function (id) { por[P[id].pid || id] = prodOferta(id); });
+    var res = U.calcularOfertas(ids.map(function (id) { return { producto_id: P[id].pid || Number(id), cantidad: carrito[id], precio: P[id].p }; }), OF, por, U.ahoraEnArgentina(), HG, 'tienda');
     ids.forEach(function (id, i) {
       var o = res[i], orig = Math.round(carrito[id] * P[id].p * 100) / 100;
       if (o && o.pct > 0) { var lin = Math.round(orig * (1 - o.pct / 100) * 100) / 100; r[id] = { pct: o.pct, texto: o.texto, orig: orig, linea: lin, ahorro: orig - lin }; }
@@ -192,7 +192,7 @@
       if (mail && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) return fallo('El email no parece válido.');
       if (ESTATICO) return enviarPorWhatsapp(nombre, tel, mail);
       enviar.disabled = true; enviar.textContent = 'Enviando…'; err.hidden = true;
-      var items = Object.keys(carrito).map(function (id) { return { producto_id: Number(id), cantidad: carrito[id] }; });
+      var items = Object.keys(carrito).map(function (id) { var pp = P[id], it = { producto_id: pp.pid || Number(id), cantidad: carrito[id] }; if (pp.vid) it.variante_id = pp.vid; return it; });
       fetch('/api/tienda/pedidos', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ cliente_nombre: nombre, cliente_telefono: tel, cliente_email: mail || null, direccion_envio: $('#f-dir').value.trim() || null, notas: $('#f-notas').value.trim() || null, items: items })
@@ -379,6 +379,94 @@
     esc.addEventListener('mouseleave', function () { var im = esc.querySelector('img'); if (im) im.classList.remove('zoomando'); });
   });
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') { var z = $('.zoom'); if (z && z.parentNode) z.parentNode.removeChild(z); } });
+
+  /* ---------- Ficha: elegir color / talle ---------- */
+  // Cada variante es una línea del carrito (clave "idProducto:idVariante", ya armada en P). Al elegir una cambia el precio, el stock, el
+  // botón, la cinta SIN STOCK y (si hay color con foto propia) la foto grande. Con dos atributos (ej. talle y color) hay dos filas de opciones:
+  // la primera es el color; al cambiarla se mantiene el talle si ese color lo tiene con stock.
+  $$('[data-vars]').forEach(function (box) {
+    var pid = box.getAttribute('data-vars'), base = P[pid], det = box.closest('.detalle') || document;
+    if (!base) return;
+    var doble = box.hasAttribute('data-doble');
+    // Muestra la variante `key`: precio, stock, botón, cinta y foto.
+    function aplicar(key) {
+      var v = P[key]; if (!v) return;
+      base.p = v.p;
+      var st = $('[data-stock-txt]', det); if (st) { st.textContent = v.st || ''; st.className = 'stock ' + (v.cl || 'ok'); st.hidden = !v.st; }
+      var bt = $('[data-boton-agregar]', det); if (bt) { bt.setAttribute('data-id', key); bt.disabled = !!v.sin; bt.textContent = v.sin ? 'Sin stock' : 'Agregar al pedido'; }
+      var cinta = $('[data-cinta]', det); if (cinta) cinta.hidden = !(base.mv === 'color' ? v.cs : base.sin);
+      var gal = $('[data-galeria]', det), escena = gal && $('[data-escenario]', gal);
+      if (escena && base.mv === 'color') {
+        if (v.fv) {
+          escena.textContent = ''; var im = el('img'); im.src = v.fv; im.alt = base.n; im.setAttribute('data-zoom', ''); escena.appendChild(im);
+          $$('.mini', gal).forEach(function (m) { m.classList.remove('on'); });
+        } else {
+          var m0 = $('.mini', gal);
+          if (m0 && m0.getAttribute('data-g') === 'foto') m0.click();
+          else if (base.f) { escena.textContent = ''; var ib = el('img'); ib.src = base.f; ib.alt = base.n; ib.setAttribute('data-zoom', ''); escena.appendChild(ib); }
+          else { escena.textContent = ''; escena.appendChild(el('span', 'sinfoto', 'Sin foto')); }
+        }
+      }
+      var pe = $('[data-precio="' + pid + '"]', det);
+      if (hayOfertas()) decorarOfertas(); else if (pe) pe.textContent = plata(v.p);
+    }
+    function marcar(b, on, sin) {
+      b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      if (sin !== undefined) {
+        b.classList.toggle('sin', sin);
+        var sm = $('small', b);
+        if (sin && !b.classList.contains('con-foto')) { if (!sm) { sm = document.createElement('small'); sm.textContent = 'Sin stock'; b.appendChild(sm); } }
+        else if (sm) sm.parentNode.removeChild(sm);
+      }
+    }
+    if (!doble) {
+      box.addEventListener('click', function (ev) {
+        var b = ev.target.closest('.var'); if (!b || !box.contains(b)) return;
+        var key = pid + ':' + b.getAttribute('data-var'), v = P[key]; if (!v) return;
+        $$('.var', box).forEach(function (x) { marcar(x, x === b); });
+        var nom = $('[data-var-nombre]', box); if (nom) nom.textContent = v.vn;
+        aplicar(key);
+      });
+      var on0 = $('.var.on', box); if (on0 && P[pid + ':' + on0.getAttribute('data-var')]) base.p = P[pid + ':' + on0.getAttribute('data-var')].p;
+      return;
+    }
+    // Dos atributos: filas[0] es la principal (el color) y filas[1] la secundaria (el talle).
+    var filas = $$('.vars-fila', box), kp = filas[0].getAttribute('data-k'), ks = filas[1].getAttribute('data-k');
+    function val(x, k) { return k === '2' ? x.v2 : x.v1; }
+    function iguales(a, b) { return String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase(); }
+    function variantes() { return (base.vs || []).map(function (k) { return { key: k, d: P[k] }; }); }
+    function elegida(f) { var on = $('.var.on', f); return on ? on.getAttribute('data-val') : ''; }
+    function buscar(vp, vsx) { var r = variantes().filter(function (x) { return iguales(val(x.d, kp), vp) && iguales(val(x.d, ks), vsx); }); return r.length ? r[0] : null; }
+    function actualizar(vp, vsx) {
+      var cur = buscar(vp, vsx); if (!cur) return;
+      filas.forEach(function (f) {
+        var k = f.getAttribute('data-k'), activo = k === kp ? vp : vsx;
+        $$('.var', f).forEach(function (b) {
+          var valor = b.getAttribute('data-val'), sin;
+          if (k === ks) { var c = buscar(vp, valor); sin = !c || !!c.d.sin; }
+          marcar(b, iguales(valor, activo), k === ks ? sin : undefined);
+        });
+        var t = $('[data-var-val]', f); if (t) t.textContent = k === kp ? cur.d['v' + kp] : cur.d['v' + ks];
+      });
+      aplicar(cur.key);
+    }
+    box.addEventListener('click', function (ev) {
+      var b = ev.target.closest('.var'); if (!b || !box.contains(b)) return;
+      var k = b.getAttribute('data-k'), valor = b.getAttribute('data-val');
+      var vp = elegida(filas[0]), vsx = elegida(filas[1]);
+      if (k === kp) {
+        // Cambió el color: si ese color tiene el talle elegido con stock se mantiene; si no, el primer talle con stock (o el primero).
+        var delColor = variantes().filter(function (x) { return iguales(val(x.d, kp), valor); });
+        var pick = delColor.filter(function (x) { return iguales(val(x.d, ks), vsx) && !x.d.sin; })[0] || delColor.filter(function (x) { return !x.d.sin; })[0] || delColor.filter(function (x) { return iguales(val(x.d, ks), vsx); })[0] || delColor[0];
+        if (!pick) return;
+        actualizar(valor, val(pick.d, ks));
+      } else {
+        if (!buscar(vp, valor)) return;
+        actualizar(vp, valor);
+      }
+    });
+    var ini = buscar(elegida(filas[0]), elegida(filas[1])); if (ini) base.p = ini.d.p;
+  });
 
   /* ---------- Ofertas en tarjetas, ficha y banda ---------- */
   function pctTxt(n) { return String(Math.round(n * 100) / 100).replace('.', ','); }
