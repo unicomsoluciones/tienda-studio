@@ -18,6 +18,19 @@
       Array.prototype.forEach.call(document.querySelectorAll('.hero-vid video'), function (v) { v.removeAttribute('autoplay'); v.pause(); });
     }
   } catch (e) { /* sin matchMedia */ }
+  // Portada «Banner a todo el ancho» con video: con ahorro de datos o conexión muy lenta se deja solo la imagen (si no hay imagen, no se muestra); con «reducir movimiento» queda quieto.
+  try {
+    Array.prototype.forEach.call(document.querySelectorAll('.portada-banner video'), function (v) {
+      var cx2 = navigator.connection;
+      var lento = cx2 && (cx2.saveData || /(^|-)2g$/.test(cx2.effectiveType || ''));
+      var quieto2 = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (lento) {
+        var sec = v.closest('.portada-banner'), pst = v.getAttribute('poster');
+        if (pst) { var im = document.createElement('img'); im.src = pst; im.alt = ''; v.parentNode.replaceChild(im, v); }
+        else if (sec) sec.parentNode.removeChild(sec);
+      } else if (quieto2) { v.removeAttribute('autoplay'); v.pause(); }
+    });
+  } catch (e) { /* sin API de conexión */ }
   // Video de la portada: aparece con un fundido cuando ya puede reproducirse (la imagen de portada queda de fondo mientras carga).
   try {
     document.documentElement.classList.add('js');

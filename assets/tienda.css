@@ -146,6 +146,21 @@ body.con-fondo{background-image:linear-gradient(rgba(var(--bg-rgb),var(--velo,.8
 .zoom{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;padding:12px;cursor:zoom-out}
 .zoom img{max-width:100%;max-height:100%;object-fit:contain}
 
+/* Portada «Banner a todo el ancho» (como el pie): imagen o video completos, sin recortar, con enlace opcional */
+.portada-banner{display:block;position:relative;width:100%;line-height:0;overflow:hidden;background:var(--ac,#111)}
+.portada-banner img,.portada-banner video{display:block;width:100%;height:auto}
+.pb-enlace{display:block;color:inherit;text-decoration:none}
+.pb-embed{position:relative;width:100%;aspect-ratio:16/9;background:#000}
+.pb-embed iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
+.portada-banner::before{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:linear-gradient(90deg,var(--ac),var(--ac2,var(--ac)),var(--ac));z-index:2}
+.portada-banner img{animation:pb-in 1.1s cubic-bezier(.2,.7,.2,1) both,pb-zoom 18s ease-in-out 1.1s infinite alternate}
+@keyframes pb-in{from{opacity:0;transform:scale(1.06)}to{opacity:1;transform:scale(1)}}
+@keyframes pb-zoom{to{transform:scale(1.035)}}
+.pb-bajar{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);width:46px;height:46px;border-radius:50%;background:rgba(0,0,0,.22);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1.5px solid rgba(255,255,255,.6);display:flex;align-items:center;justify-content:center;z-index:2;color:#fff;animation:pb-rebote 1.8s ease-in-out infinite}
+.pb-bajar svg{width:24px;height:24px}
+@keyframes pb-rebote{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,7px)}}
+@media(max-width:700px){.pb-bajar{width:38px;height:38px;bottom:14px}.pb-bajar svg{width:20px;height:20px}}
+@media(prefers-reduced-motion:reduce){.portada-banner img,.pb-bajar{animation:none}.pb-bajar{transform:translateX(-50%)}}
 .banner-pie{display:block;width:100%;margin:28px 0 0;line-height:0;overflow:hidden}
 .banner-pie img,.banner-pie video{display:block;width:100%;height:auto}
 
