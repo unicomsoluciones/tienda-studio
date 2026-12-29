@@ -263,14 +263,49 @@
 
   /* ---------- Catálogo: buscar y filtrar ---------- */
   var q = $('#q'), cats = $$('.cat'), tarjetas = $$('.grid .card[data-n]'), catActual = '', soloOfertas = false;
+  // Catálogo elegido con ?c=<enlace>: solo se muestran sus productos. Sin ?c= se ve la tienda general (los que no son solo de un catálogo).
+  var catPedido = (new URLSearchParams(location.search).get('c') || '').toLowerCase();
+  var catInfo = null; (D.catalogos || []).forEach(function (x) { if (x.slug === catPedido) catInfo = x; });
+  var enModoCat = !!catPedido;
+  function dentro(c) {
+    if (enModoCat) return !!catInfo && (' ' + (c.getAttribute('data-cats') || '') + ' ').indexOf(' ' + catPedido + ' ') !== -1;
+    return !c.hasAttribute('data-solo');
+  }
   function sinTildes(s) { return s.normalize ? s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase() : s.toLowerCase(); }
   function filtrar() {
     var t = q ? sinTildes(q.value.trim()) : '', visibles = 0;
     tarjetas.forEach(function (c) {
-      var ok = (!catActual || c.getAttribute('data-c') === catActual) && (!t || c.getAttribute('data-n').indexOf(t) !== -1) && (!soloOfertas || c.hasAttribute('data-of'));
+      var ok = dentro(c) && (!catActual || c.getAttribute('data-c') === catActual) && (!t || c.getAttribute('data-n').indexOf(t) !== -1) && (!soloOfertas || c.hasAttribute('data-of'));
       c.hidden = !ok; if (ok) visibles++;
     });
     var v = $('#sin-resultados'); if (v) v.hidden = visibles !== 0;
+  }
+  // Las categorías que no tienen ningún producto en esta vista no se ofrecen.
+  function ajustarCategorias() {
+    var hay = {}; tarjetas.forEach(function (c) { if (dentro(c)) hay[c.getAttribute('data-c') || ''] = true; });
+    cats.forEach(function (b) { var k = b.getAttribute('data-c') || ''; if (k && !hay[k]) b.hidden = true; });
+    $$('#cat-sel option').forEach(function (o) { if (o.value && o.value.charAt(0) !== '_' && !hay[o.value]) o.hidden = true; });
+    $$('.cat-card').forEach(function (t) { var k = t.getAttribute('data-cat') || ''; if (k && !hay[k]) t.hidden = true; });
+    var sec = $('.mod-cats'); if (sec && !$$('.cat-card:not([hidden])').length) sec.hidden = true;
+  }
+  if (enModoCat || tarjetas.some(function (c) { return c.hasAttribute('data-solo'); })) { ajustarCategorias(); filtrar(); }
+  if (enModoCat) {
+    var cuerpoCat = $('#catalogo');
+    if (cuerpoCat) {
+      var banda = el('div', 'cat-banda');
+      var nTarj = tarjetas.filter(dentro).length;
+      if (catInfo) {
+        banda.appendChild(el('span', 'cat-tit', catInfo.nombre));
+        banda.appendChild(el('span', 'cat-pill', 'Catálogo'));
+        banda.appendChild(el('span', 'cat-n', nTarj + (nTarj === 1 ? ' producto' : ' productos')));
+        document.title = catInfo.nombre + ' — ' + (D.nombre || 'Tienda');
+      } else {
+        banda.appendChild(el('span', 'cat-tit', 'Este catálogo no está disponible'));
+        var vacio = $('#sin-resultados'); if (vacio) { vacio.textContent = 'El catálogo que buscás no existe o ya no está disponible.'; vacio.hidden = false; }
+      }
+      cuerpoCat.insertBefore(banda, cuerpoCat.firstChild);
+      var tit = $('.mod-titulo'); if (tit) tit.hidden = true;
+    }
   }
   if (q) q.addEventListener('input', filtrar);
   var sel = $('#cat-sel'), tiles = $$('.cat-card');
@@ -305,7 +340,7 @@
     else if (a === 'buscar') { if (q) { var cc = $('#catalogo'); if (cc && cc.scrollIntoView) cc.scrollIntoView({ behavior: 'smooth', block: 'start' }); q.focus(); } else location.href = D.urlTienda || '/tienda'; }
     else if (a === 'cerrar') cerrar();
     else if (a === 'compartir-tienda') {
-      var u = D.urlTienda || ((D.base || location.origin) + '/tienda'); var tx = (D.nombre || 'Nuestra tienda') + ' — mirá los productos, precios y stock:';
+      var u = D.urlTienda || ((D.base || location.origin) + '/tienda'); if (catInfo) u += (u.indexOf('?') === -1 ? '?' : '&') + 'c=' + encodeURIComponent(catInfo.slug); var tx = (D.nombre || 'Nuestra tienda') + ' — mirá los productos, precios y stock:';
       if (navigator.share) navigator.share({ title: D.nombre || 'Tienda', text: tx, url: u }).catch(function () {});
       else if (navigator.clipboard) navigator.clipboard.writeText(tx + '\n' + u).then(function () { aviso('Enlace copiado'); });
     }

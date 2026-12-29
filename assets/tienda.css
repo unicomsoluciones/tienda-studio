@@ -220,3 +220,10 @@ h1,h2,.marca span{font-family:var(--f-titulo,inherit)}
 .var.con-foto.sin .var-n{text-decoration:none;color:var(--tx2)}
 a.btn.btn-ac{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 .vars-fila + .vars-fila{margin-top:12px}
+
+/* Catálogos: banda con el nombre del catálogo elegido (?c=) */
+.cat-banda{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px}
+.cat-banda .cat-tit{font-size:22px;font-weight:800}
+.cat-banda .cat-pill{display:inline-block;background:var(--ac,#0f766e);color:var(--ac-tx,#fff);border-radius:99px;padding:3px 12px;font-size:13px;font-weight:800}
+.cat-banda .cat-n{font-size:14px;opacity:.7;font-weight:600}
+@media(max-width:600px){.cat-banda .cat-tit{font-size:19px}}
