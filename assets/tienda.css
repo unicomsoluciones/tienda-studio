@@ -222,8 +222,23 @@ a.btn.btn-ac{display:inline-flex;align-items:center;justify-content:center;text-
 .vars-fila + .vars-fila{margin-top:12px}
 
 /* Catálogos: banda con el nombre del catálogo elegido (?c=) */
+.cat-catalogo{display:inline-flex;align-items:center;text-decoration:none;color:var(--tx)}
+.cat-catalogo[aria-pressed=true]{color:var(--ac-tx)}
 .cat-banda{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px}
 .cat-banda .cat-tit{font-size:22px;font-weight:800}
 .cat-banda .cat-pill{display:inline-block;background:var(--ac,#0f766e);color:var(--ac-tx,#fff);border-radius:99px;padding:3px 12px;font-size:13px;font-weight:800}
 .cat-banda .cat-n{font-size:14px;opacity:.7;font-weight:600}
 @media(max-width:600px){.cat-banda .cat-tit{font-size:19px}}
+
+/* Catálogos en el inicio de la tienda */
+.catlg-sec{padding-top:18px;padding-bottom:0}
+.catlg-h{font-size:20px;margin:0 0 12px}
+.catlg-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+@media(min-width:760px){.catlg-grid{grid-template-columns:repeat(auto-fit,minmax(200px,300px));justify-content:center}}
+.catlg{position:relative;aspect-ratio:4/5;border-radius:var(--r,14px);overflow:hidden;display:flex;align-items:flex-end;padding:16px;color:#fff;text-decoration:none;background:linear-gradient(160deg,var(--ac,#0f766e),#0b3d38) center/cover no-repeat;font-weight:700;font-size:20px;line-height:1.15;font-family:var(--f-titulo,inherit);transition:transform .15s}
+.catlg::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(0,0,0,.6))}
+.catlg:hover{transform:translateY(-3px)}
+.catlg-t{position:relative}
+.catlg-t small{display:block;font-size:13px;font-weight:600;opacity:.9;margin-top:4px;font-family:system-ui,sans-serif}
+.catlg-sec .catlg-grid{grid-template-columns:repeat(auto-fill,minmax(140px,190px));justify-content:start;gap:12px}
+.catlg-sec .catlg{font-size:16px;padding:12px}

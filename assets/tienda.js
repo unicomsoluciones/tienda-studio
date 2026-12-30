@@ -289,6 +289,7 @@
     var sec = $('.mod-cats'); if (sec && !$$('.cat-card:not([hidden])').length) sec.hidden = true;
   }
   if (enModoCat || tarjetas.some(function (c) { return c.hasAttribute('data-solo'); })) { ajustarCategorias(); filtrar(); }
+  if (enModoCat) { var secCats = $('#catalogos'); if (secCats) secCats.hidden = true; }
   if (enModoCat) {
     var cuerpoCat = $('#catalogo');
     if (cuerpoCat) {
@@ -320,13 +321,41 @@
     filtrar();
   }
   cats.forEach(function (b) { b.addEventListener('click', function () { setFiltro(b.getAttribute('data-c') || '', b.hasAttribute('data-ofertas')); }); });
-  if (sel) sel.addEventListener('change', function () { setFiltro(sel.value === '__ofertas' ? '' : sel.value, sel.value === '__ofertas'); });
+  if (sel) sel.addEventListener('change', function () { if (sel.value.indexOf('__c:') === 0 || sel.value === '__todo') return; setFiltro(sel.value === '__ofertas' ? '' : sel.value, sel.value === '__ofertas'); });
   tiles.forEach(function (t) {
     t.addEventListener('click', function () {
       setFiltro(t.getAttribute('data-cat') || '', false);
       var c = $('#catalogo'); if (c && c.scrollIntoView) c.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   });
+  // Los catálogos aparecen junto a las categorías (desplegable o botones): elegir uno abre su vista (?c=...), y desde ahí se vuelve a la tienda completa.
+  (function () {
+    var lista = (D.catalogos || []).filter(function (x) {
+      return tarjetas.some(function (c) { return (' ' + (c.getAttribute('data-cats') || '') + ' ').indexOf(' ' + x.slug + ' ') !== -1; });
+    });
+    if (!lista.length) return;
+    var base = location.pathname;
+    function ir(slug) { location.href = base + (slug ? '?c=' + encodeURIComponent(slug) : '') + '#catalogo'; }
+    if (sel) {
+      if (enModoCat) { var o0 = document.createElement('option'); o0.value = '__todo'; o0.textContent = '← Volver a toda la tienda'; sel.appendChild(o0); }
+      var g = document.createElement('optgroup'); g.label = 'Catálogos';
+      lista.forEach(function (x) { var o = document.createElement('option'); o.value = '__c:' + x.slug; o.textContent = '📚 ' + x.nombre; g.appendChild(o); });
+      sel.appendChild(g);
+      sel.addEventListener('change', function () {
+        if (sel.value === '__todo') ir('');
+        else if (sel.value.indexOf('__c:') === 0) ir(sel.value.slice(4));
+      });
+    }
+    var barra = (!sel && cats.length) ? cats[0].parentNode : null; // con desplegable, los catálogos van ahí y no se repiten como botones
+    if (barra) {
+      if (enModoCat) { var a0 = el('a', 'cat cat-catalogo', '← Toda la tienda'); a0.href = base + '#catalogo'; barra.insertBefore(a0, barra.firstChild); }
+      lista.forEach(function (x) {
+        var a = el('a', 'cat cat-catalogo', '📚 ' + x.nombre); a.href = base + '?c=' + encodeURIComponent(x.slug) + '#catalogo';
+        if (enModoCat && x.slug === catPedido) a.setAttribute('aria-pressed', 'true');
+        barra.appendChild(a);
+      });
+    }
+  })();
   var inicial = new URLSearchParams(location.search).get('cat');
   if (inicial) setFiltro(inicial, false);
 
