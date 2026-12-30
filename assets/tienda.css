@@ -236,9 +236,11 @@ a.btn.btn-ac{display:inline-flex;align-items:center;justify-content:center;text-
 .catlg-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
 @media(min-width:760px){.catlg-grid{grid-template-columns:repeat(auto-fit,minmax(200px,300px));justify-content:center}}
 .catlg{position:relative;aspect-ratio:4/5;border-radius:var(--r,14px);overflow:hidden;display:flex;align-items:flex-end;padding:16px;color:#fff;text-decoration:none;background:linear-gradient(160deg,var(--ac,#0f766e),#0b3d38) center/cover no-repeat;font-weight:700;font-size:20px;line-height:1.15;font-family:var(--f-titulo,inherit);transition:transform .15s}
-.catlg::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(0,0,0,.6))}
+.catlg-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s}
+.catlg-video.listo{opacity:1}
+.catlg::before{content:"";position:absolute;z-index:1;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(0,0,0,.6))}
 .catlg:hover{transform:translateY(-3px)}
-.catlg-t{position:relative}
+.catlg-t{position:relative;z-index:2}
 .catlg-t small{display:block;font-size:13px;font-weight:600;opacity:.9;margin-top:4px;font-family:system-ui,sans-serif}
 .catlg-sec .catlg-grid{grid-template-columns:repeat(auto-fill,minmax(140px,190px));justify-content:start;gap:12px}
 .catlg-sec .catlg{font-size:16px;padding:12px}

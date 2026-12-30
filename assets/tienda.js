@@ -31,6 +31,17 @@
       } else if (quieto2) { v.removeAttribute('autoplay'); v.pause(); }
     });
   } catch (e) { /* sin API de conexión */ }
+  // Videos de las tarjetas de catálogos: con ahorro de datos o conexión muy lenta se saca el video (queda la foto); con «reducir movimiento» queda quieto.
+  try {
+    var cx3 = navigator.connection;
+    var lento3 = cx3 && (cx3.saveData || /(^|-)2g$/.test(cx3.effectiveType || ''));
+    var quieto3 = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    Array.prototype.forEach.call(document.querySelectorAll('video.catlg-video'), function (v) {
+      if (lento3) v.parentNode.removeChild(v);
+      else if (quieto3) { v.removeAttribute('autoplay'); v.pause(); }
+      else v.addEventListener('loadeddata', function () { v.classList.add('listo'); });
+    });
+  } catch (e) { /* sin API de conexión */ }
   // Video de la portada: aparece con un fundido cuando ya puede reproducirse (la imagen de portada queda de fondo mientras carga).
   try {
     document.documentElement.classList.add('js');
