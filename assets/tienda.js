@@ -297,7 +297,7 @@
     cats.forEach(function (b) { var k = b.getAttribute('data-c') || ''; if (k && !hay[k]) b.hidden = true; });
     $$('#cat-sel option').forEach(function (o) { if (o.value && o.value.charAt(0) !== '_' && !hay[o.value]) o.hidden = true; });
     $$('.cat-card').forEach(function (t) { var k = t.getAttribute('data-cat') || ''; if (k && !hay[k]) t.hidden = true; });
-    var sec = $('.mod-cats'); if (sec && !$$('.cat-card:not([hidden])').length) sec.hidden = true;
+    var sec = $('#categorias'); if (sec && !$$('.cat-card:not([hidden])').length) sec.hidden = true; // solo la sección de categorías (no la de catálogos, que comparte la clase)
   }
   if (enModoCat || tarjetas.some(function (c) { return c.hasAttribute('data-solo'); })) { ajustarCategorias(); filtrar(); }
   if (enModoCat) { var secCats = $('#catalogos'); if (secCats) secCats.hidden = true; }
